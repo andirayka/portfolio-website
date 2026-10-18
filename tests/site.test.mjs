@@ -7,7 +7,7 @@ const $ = load(readFileSync(new URL('../dist/index.html', import.meta.url), 'utf
 
 test('introduces the correct person and provides working internal navigation', () => {
   assert.match($('h1').text(), /Andi Rayka/);
-  assert.match($('main').text(), /Senior React Native Developer/);
+  assert.match($('main').text(), /Senior React Native Engineer/);
   assert.match($('.wordmark').attr('aria-label'), /^ar\./);
   for (const link of $('a[href^="#"]').toArray()) {
     const id = $(link).attr('href').slice(1);
