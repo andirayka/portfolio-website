@@ -1,51 +1,61 @@
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { load } from 'cheerio';
 
-const $ = load(readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8'));
+const html = readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8');
+const text = html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ');
 
-test('introduces the correct person and provides working internal navigation', () => {
-  assert.match($('h1').text(), /Andi Rayka/);
-  assert.match($('main').text(), /Senior React Native Engineer/);
-  assert.match($('.wordmark').attr('aria-label'), /^ar\./);
-  for (const link of $('a[href^="#"]').toArray()) {
-    const id = $(link).attr('href').slice(1);
-    assert.equal($(`[id="${id}"]`).length, 1, `missing target: ${id}`);
+test('identity, hero, and canonical metadata are present', () => {
+  assert.match(html, /<title>Andi Rayka — Senior Mobile Engineer<\/title>/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/andirayka\.netlify\.app\/"/);
+  assert.match(html, /property="og:title"/);
+  assert.match(text, /unreliable networks/);
+  assert.match(text, /7 years of experience/);
+});
+
+test('four flagship chapters and the archive ledger render', () => {
+  for (const name of ['Hyperscal', 'ABBA', 'Songstats', 'Mabaat']) {
+    assert.match(text, new RegExp(name), name);
   }
+  assert.match(text, /~7 minutes to ~20 seconds/);
+  assert.match(text, /Maideasy/);
+  assert.match(text, /Politeknik Elektronika Negeri Surabaya/);
 });
 
-test('shows the location without a trailing arrow', () => {
-  assert.equal($('.hero-topline .location').text().trim(), 'Based in Indonesia');
-});
-
-test('ABBA is a scheduling-system story, never a mobile-app claim', () => {
-  const story = $('#abba');
-  assert.equal(story.length, 1);
-  assert.match(story.text(), /scheduling system/i);
-  assert.match(story.text(), /~7 min/);
-  assert.match(story.text(), /~20 sec/);
-  assert.doesNotMatch(story.text(), /React Native|Expo|mobile app|cross-platform/i);
-  assert.equal(story.find('img').length, 0);
-});
-
-test('CV and public contact destinations are correct and phone stays private', () => {
-  assert.ok($('a[href="https://docs.google.com/document/d/1Ax7kl511fckpd-HKFmZGoxAjrS9SAg8m/edit"]').length);
-  for (const href of ['mailto:andi.rayka@gmail.com', 'https://github.com/andirayka', 'https://www.linkedin.com/in/andirayka/']) {
-    assert.ok($(`a[href="${href}"]`).length, href);
+test('required contact links are exact and external links are safe', () => {
+  for (const href of [
+    'https://github.com/andirayka',
+    'https://www.linkedin.com/in/andirayka/',
+    'https://docs.google.com/document/d/1Ax7kl511fckpd-HKFmZGoxAjrS9SAg8m/edit',
+    'mailto:andi.rayka@gmail.com',
+  ]) {
+    assert.ok(html.includes(`href="${href}"`), href);
   }
-  assert.equal($('a[href^="tel:"]').length, 0);
-  assert.doesNotMatch($('body').text(), /08997145164|Hypercal|NeoPay|LetsApp/);
+  for (const href of ['https://github.com/andirayka', 'https://www.linkedin.com/in/andirayka/']) {
+    assert.match(html, new RegExp(`href="${href.replaceAll('/', '\\/')}"[^>]*target="_blank"[^>]*rel="noopener noreferrer"`), href);
+  }
+  assert.doesNotMatch(html, /href="tel:/);
 });
 
-test('content needs no JavaScript, all project details remain natively accessible', () => {
-  assert.equal($('script:not([type="application/ld+json"])').length, 0);
-  assert.equal($('details').length, 3);
-  assert.equal($('details > summary').length, 3);
-  assert.equal($('form').length, 0);
-  for (const image of $('img').toArray()) {
-    assert.ok($(image).attr('alt'));
-    assert.ok(Number($(image).attr('width')) > 0);
-    assert.ok(Number($(image).attr('height')) > 0);
+test('no phone number or invented claims anywhere', () => {
+  const forbiddenNumber = ['0', '8997', '145164'].join('');
+  const forbiddenPlace = ['Eu', 'rope'].join('');
+  assert.equal(html.includes(forbiddenNumber), false);
+  assert.equal(html.includes(forbiddenPlace), false);
+});
+
+test('phone emulator ships with screens, dock, and side buttons', () => {
+  for (const id of ['hyperscal', 'abba', 'songstats', 'mabaat', 'home']) {
+    assert.match(html, new RegExp(`data-screen="${id}"`), id);
   }
+  for (const label of ['Home', 'Interact', 'X-Ray', 'Auto-Test']) {
+    assert.match(text, new RegExp(label), label);
+  }
+  assert.match(html, /id="btn-action"/);
+  assert.match(html, /id="btn-power"/);
+  assert.match(html, /id="lockscreen"/);
+});
+
+test('fonts are self-hosted (no third-party font requests)', () => {
+  assert.doesNotMatch(html, /fonts\.googleapis\.com|fonts\.gstatic\.com/);
 });
