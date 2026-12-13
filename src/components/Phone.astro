@@ -17,16 +17,17 @@ const xray = (id: string) => XRAY[id] ?? [];
     <button type="button" class="hw-btn hw-power" id="btn-power" aria-label="Power button — lock or wake the phone"></button>
 
     <div class="screen" id="screen">
-      <div class="island" id="island" aria-live="polite">
-        <span id="island-text">Field App</span>
-      </div>
-      <div class="statusbar" aria-hidden="true">
-        <span id="clock">9:41</span>
-        <span class="status-icons">
+      <div class="statusbar" id="statusbar">
+        <span id="clock" aria-hidden="true">9:41</span>
+        <div class="island" id="island" aria-live="polite">
+          <span id="island-text">Field App</span>
+        </div>
+        <span class="status-icons" aria-hidden="true">
           <svg width="16" height="11" viewBox="0 0 16 11" aria-hidden="true"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13" y="0" width="3" height="11" rx="1" opacity=".35"/></svg>
-          <svg width="24" height="11" viewBox="0 0 24 11" aria-hidden="true"><rect x="0.5" y="0.5" width="20" height="9" rx="3" fill="none" stroke="currentColor" opacity=".4"/><rect x="2.5" y="2.5" width="13" height="5" rx="1.5"/><path d="M22.5 3.5v3a2.2 2.2 0 0 0 0-3Z"/></svg>
+          <svg width="26" height="11" viewBox="0 0 26 11" aria-hidden="true"><rect x="0.5" y="0.5" width="20" height="9" rx="3" fill="none" stroke="currentColor" opacity=".4"/><rect x="2.5" y="2.5" width="13" height="5" rx="1.5"/><path d="M22.5 3.5v3a2.2 2.2 0 0 0 0-3Z"/></svg>
         </span>
       </div>
+      <div class="screen-body" id="screen-body">
 
       <!-- Launcher -->
       <section class="app-screen is-active" data-screen="home" aria-label="App launcher">
@@ -47,8 +48,8 @@ const xray = (id: string) => XRAY[id] ?? [];
             </button>
           ))}
         </div>
-        <div class="xray-notes"><p class="xray-title">X-Ray · Architecture</p><ul>{xray('home').map((n) => <li>{n}</li>)}</ul></div>
       </section>
+      <div class="xray-notes" data-xray-for="home"><p class="xray-title">X-Ray · Architecture</p><ul>{xray('home').map((n) => <li>{n}</li>)}</ul></div>
 
       <!-- Hyperscal -->
       <section class="app-screen" data-screen="hyperscal" aria-label="Hyperscal field app demo" aria-hidden="true">
@@ -75,8 +76,8 @@ const xray = (id: string) => XRAY[id] ?? [];
           <div class="row-between"><span class="queue-title">Sync queue</span><span class="queue-count" id="hs-queue-count">0 queued</span></div>
           <ul class="queue-list" id="hs-queue-list"><li class="queue-empty">Nothing queued yet.</li></ul>
         </div>
-        <div class="xray-notes"><p class="xray-title">X-Ray · Architecture</p><ul>{xray('hyperscal').map((n) => <li>{n}</li>)}</ul></div>
       </section>
+      <div class="xray-notes" data-xray-for="hyperscal"><p class="xray-title">X-Ray · Architecture</p><ul>{xray('hyperscal').map((n) => <li>{n}</li>)}</ul></div>
 
       <!-- ABBA -->
       <section class="app-screen" data-screen="abba" aria-label="ABBA dispatch demo" aria-hidden="true">
@@ -84,7 +85,7 @@ const xray = (id: string) => XRAY[id] ?? [];
         <h3 class="scr-title">Assign a cleaner</h3>
         <div class="segmented" role="group" aria-label="Routing mode">
           <button type="button" id="abba-manual-btn" aria-pressed="true">Manual · ~7m</button>
-          <button type="button" id="abba-auto-btn" aria-pressed="false">Auto-Dispatch · ~20s</button>
+          <button type="button" id="abba-auto-btn" aria-pressed="false" aria-label="Auto-Dispatch, about 20 seconds">Auto · ~20s</button>
         </div>
         <svg class="minimap" viewBox="0 0 260 110" role="img" aria-label="Schematic map of nearby cleaners">
           <path d="M0 34 H260 M0 72 H260 M52 0 V110 M128 0 V110 M204 0 V110 M0 0 L260 110" stroke="#E4DDD2" stroke-width="5" fill="none"/>
@@ -112,16 +113,16 @@ const xray = (id: string) => XRAY[id] ?? [];
           </ul>
           <p class="scr-note">~6 min of manual checks removed per assignment.</p>
         </div>
-        <div class="xray-notes"><p class="xray-title">X-Ray · Architecture</p><ul>{xray('abba').map((n) => <li>{n}</li>)}</ul></div>
       </section>
+      <div class="xray-notes" data-xray-for="abba"><p class="xray-title">X-Ray · Architecture</p><ul>{xray('abba').map((n) => <li>{n}</li>)}</ul></div>
 
       <!-- Songstats -->
       <section class="app-screen" data-screen="songstats" aria-label="Songstats analytics demo" aria-hidden="true">
         <p class="scr-kicker">Songstats · PlaylistCheck</p>
         <h3 class="scr-title">Analytics</h3>
         <div class="segmented" role="group" aria-label="Optimization mode">
-          <button type="button" id="ss-before-btn" aria-pressed="true">Before · Legacy</button>
-          <button type="button" id="ss-after-btn" aria-pressed="false">After · Optimized</button>
+          <button type="button" id="ss-before-btn" aria-pressed="true" aria-label="Before, legacy version">Before</button>
+          <button type="button" id="ss-after-btn" aria-pressed="false" aria-label="After, optimized version">After</button>
         </div>
         <svg class="spark" viewBox="0 0 260 96" role="img" aria-label="Streams chart">
           <g id="ss-bars-before">
@@ -140,8 +141,8 @@ const xray = (id: string) => XRAY[id] ?? [];
           <li><span>Page load</span><strong class="accent">−~2 sec</strong></li>
         </ul>
         <p class="scr-note" id="ss-note">5+ bottlenecks removed: redundant requests eliminated, charts lazy-loaded.</p>
-        <div class="xray-notes"><p class="xray-title">X-Ray · Architecture</p><ul>{xray('songstats').map((n) => <li>{n}</li>)}</ul></div>
       </section>
+      <div class="xray-notes" data-xray-for="songstats"><p class="xray-title">X-Ray · Architecture</p><ul>{xray('songstats').map((n) => <li>{n}</li>)}</ul></div>
 
       <!-- Mabaat -->
       <section class="app-screen" data-screen="mabaat" aria-label="Mabaat booking demo" aria-hidden="true">
@@ -153,8 +154,8 @@ const xray = (id: string) => XRAY[id] ?? [];
             <button type="button" id="mb-map-btn" aria-pressed="false">Map</button>
           </div>
           <div class="segmented segmented-inline" role="group" aria-label="Fetch mode">
-            <button type="button" id="mb-cold-btn" aria-pressed="false">Cold Fetch</button>
-            <button type="button" id="mb-cached-btn" aria-pressed="true">RTK Cached</button>
+            <button type="button" id="mb-cold-btn" aria-pressed="false" aria-label="Cold fetch">Cold</button>
+            <button type="button" id="mb-cached-btn" aria-pressed="true" aria-label="RTK cached">Cached</button>
           </div>
         </div>
         <p class="fetch-status" id="mb-status" aria-live="polite">RTK Cache Hit · 0ms · above-the-fold first</p>
@@ -175,11 +176,12 @@ const xray = (id: string) => XRAY[id] ?? [];
         </div>
         <button type="button" class="btn-secondary" id="mb-replay">Replay load</button>
         <p class="scr-note">Progressive rendering paints above-the-fold content first; cached data is reused, not refetched.</p>
-        <div class="xray-notes"><p class="xray-title">X-Ray · Architecture</p><ul>{xray('mabaat').map((n) => <li>{n}</li>)}</ul></div>
       </section>
+      <div class="xray-notes" data-xray-for="mabaat"><p class="xray-title">X-Ray · Architecture</p><ul>{xray('mabaat').map((n) => <li>{n}</li>)}</ul></div>
 
       <!-- Archive dossiers -->
       {ARCHIVE.map((a) => (
+        <>
         <section class="app-screen dossier" data-screen={a.app} aria-label={`${a.name} dossier`} aria-hidden="true">
           <p class="scr-kicker">Shipped archive</p>
           <h3 class="scr-title">{a.name}</h3>
@@ -192,8 +194,9 @@ const xray = (id: string) => XRAY[id] ?? [];
             <a class="btn-secondary btn-link" href={a.playUrl} target="_blank" rel="noopener noreferrer">View on Google Play ↗</a>
           )}
           <button type="button" class="btn-ghost" data-open-app="home">← Back to launcher</button>
-          <div class="xray-notes"><p class="xray-title">X-Ray · Architecture</p><ul>{xray(a.app).map((n) => <li>{n}</li>)}</ul></div>
         </section>
+        <div class="xray-notes" data-xray-for={a.app}><p class="xray-title">X-Ray · Architecture</p><ul>{xray(a.app).map((n) => <li>{n}</li>)}</ul></div>
+        </>
       ))}
 
       <!-- Auto-Test overlay -->
@@ -202,6 +205,7 @@ const xray = (id: string) => XRAY[id] ?? [];
         <ol class="autotest-steps" id="autotest-steps"></ol>
       </div>
       <div class="touch-ring" id="touch-ring" hidden aria-hidden="true"></div>
+      </div>
 
       <!-- Lock screen -->
       <button type="button" class="lockscreen" id="lockscreen" aria-label="Locked. Tap to wake." hidden>
