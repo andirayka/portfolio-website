@@ -51,6 +51,8 @@ test('phone emulator ships with screens, dock, and side buttons', () => {
   for (const label of ['Home', 'Interact', 'X-Ray', 'Auto-Test']) {
     assert.match(text, new RegExp(label), label);
   }
+  assert.match(html, /Auto · ~20s/);
+  assert.equal(html.includes('Auto-Dispatch · ~20s'), false);
   assert.match(html, /id="btn-action"/);
   assert.match(html, /id="btn-power"/);
   assert.match(html, /id="lockscreen"/);

@@ -14,6 +14,7 @@ const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const phoneFrame = $('#phone-frame')!;
 const island = $('#island')!;
 const islandText = $('#island-text')!;
+const statusBarEl = $('#statusbar')!;
 const autotestPanel = $('#autotest-panel')!;
 const autotestSteps = $('#autotest-steps')!;
 const autotestCount = $('#autotest-count')!;
@@ -37,10 +38,12 @@ let testToken = 0;
 function toast(msg: string, sticky = false) {
   islandText.textContent = msg;
   island.classList.add('is-toast');
+  statusBarEl.classList.add('island-expanded');
   window.clearTimeout(toastTimer);
   if (!sticky) {
     toastTimer = window.setTimeout(() => {
       island.classList.remove('is-toast');
+      statusBarEl.classList.remove('island-expanded');
       islandText.textContent = NAMES[activeScreen] ?? 'Selected work';
     }, 2400);
   }
@@ -66,6 +69,9 @@ function showScreen(id: string) {
     s.classList.toggle('is-active', on);
     s.setAttribute('aria-hidden', String(!on));
   });
+  $$('.xray-notes').forEach((n) =>
+    n.classList.toggle('is-on', n.getAttribute('data-xray-for') === id),
+  );
   islandText.textContent = NAMES[id] ?? id[0].toUpperCase() + id.slice(1);
   $$('.chapter').forEach((c) => c.classList.toggle('is-active', c.getAttribute('data-app') === id));
 }
@@ -317,12 +323,12 @@ async function runAutoTest() {
   const items = $$('li', autotestSteps);
   touchRing.hidden = false;
 
-  const screen = $('.screen')!;
+  const screenBody = $('#screen-body')!;
   for (let i = 0; i < steps.length; i++) {
     if (token !== testToken) return;
     const step = steps[i];
     items[i].classList.add('is-running');
-    const rect = screen.getBoundingClientRect();
+    const rect = screenBody.getBoundingClientRect();
     const x = (step.x / 100) * rect.width;
     const y = (step.y / 100) * rect.height;
     touchRing.style.transform = `translate(${x - 18}px, ${y - 18}px)`;

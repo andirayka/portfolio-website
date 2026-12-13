@@ -119,8 +119,9 @@ button { font: inherit; color: inherit; }
   font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint);
 }
 .trigger {
-  background: none; border: 0; padding: 0; min-height: 44px; cursor: pointer;
-  color: var(--accent-ink); font-weight: 600; font-size: 15px;
+  background: none; border: 0; padding: 0 2px; height: 36px; cursor: pointer;
+  display: inline-flex; align-items: center;
+  color: var(--accent-ink); font-weight: 600; font-size: 15px; line-height: 1;
   text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--hairline);
 }
 .trigger:hover { text-decoration-color: var(--accent); }
@@ -194,28 +195,50 @@ button { font: inherit; color: inherit; }
   background: var(--screen-bg); border-radius: 44px;
   border: 5px solid var(--phone-bezel);
   font-size: 13.5px; line-height: 1.5; color: var(--ink);
+  display: flex; flex-direction: column;
 }
 
-/* Dynamic Island + toast */
+/* Status bar — fixed 44px in-flow row; island is centered inside it,
+   so clock/icons and the island can never occupy the same box. */
+.statusbar {
+  position: relative; height: 44px; padding: 0 22px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: space-between;
+  z-index: 30;
+}
+#clock {
+  font-family: var(--mono); font-size: 12px; font-weight: 600;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+  position: relative; z-index: 1; transition: opacity 140ms ease;
+}
+.status-icons {
+  display: flex; align-items: center; gap: 5px; flex-shrink: 0;
+  position: relative; z-index: 1; fill: var(--ink); color: var(--ink);
+  transition: opacity 140ms ease;
+}
+/* Expanded toast: clock + icons fade away instead of colliding. */
+.statusbar.island-expanded #clock,
+.statusbar.island-expanded .status-icons { opacity: 0; }
+
+/* Dynamic Island — resting pill, centered in the 44px status bar.
+   At max width (112px) in a 290px screen this leaves ≥16px clearance
+   to both the clock and the signal cluster. */
 .island {
-  position: absolute; top: 11px; left: 50%; transform: translateX(-50%);
-  z-index: 40; background: #0d0d0c; color: #f7f4ee; border-radius: 999px;
-  min-width: 112px; max-width: 262px; height: 30px; padding-inline: 14px;
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  z-index: 5; background: #0d0d0c; color: #f7f4ee; border-radius: 999px;
+  height: 22px; min-width: 78px; max-width: 112px; width: max-content;
+  padding: 0 10px;
   display: flex; align-items: center; justify-content: center;
-  font-family: var(--mono); font-size: 10.5px; letter-spacing: .02em; white-space: nowrap;
-  overflow: hidden; text-overflow: ellipsis;
-  transition: transform .35s ease, opacity .35s ease, min-width .35s ease;
+  font-family: var(--mono); font-size: 10px; line-height: 1; letter-spacing: .02em;
+  white-space: nowrap; overflow: hidden;
+  transition: max-width .3s ease, height .3s ease, padding .3s ease;
 }
 .island span { overflow: hidden; text-overflow: ellipsis; }
-.island.is-toast { min-width: 190px; }
-
-.statusbar {
-  position: absolute; top: 15px; left: 22px; right: 22px; z-index: 30;
-  display: flex; justify-content: space-between; align-items: center;
-  font-family: var(--mono); font-size: 11px; font-weight: 500; color: var(--ink);
-  pointer-events: none;
+.island.is-toast {
+  height: 26px; max-width: calc(100% - 36px); padding: 0 12px;
 }
-.status-icons { display: inline-flex; gap: 6px; align-items: center; fill: var(--ink); color: var(--ink); }
+
+/* App viewport — strictly below the status bar, above the home bar */
+.screen-body { position: relative; flex: 1; min-height: 0; overflow: hidden; }
 
 .homebar {
   position: absolute; bottom: 7px; left: 50%; transform: translateX(-50%);
@@ -224,7 +247,7 @@ button { font: inherit; color: inherit; }
 
 /* App screens */
 .app-screen {
-  position: absolute; inset: 0; padding: 58px 20px 34px;
+  position: absolute; inset: 0; padding: 16px 20px 22px;
   opacity: 0; visibility: hidden; transform: translateY(8px);
   transition: opacity .32s ease, transform .32s ease, visibility .32s;
   overflow-y: auto; scrollbar-width: none;
@@ -241,27 +264,31 @@ button { font: inherit; color: inherit; }
 
 .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
 .chip {
-  font-family: var(--mono); font-size: 10px; letter-spacing: .03em;
-  border: 1px solid var(--hairline); background: var(--surface); border-radius: 999px; padding: 5px 10px;
+  font-family: var(--mono); font-size: 10px; letter-spacing: .03em; white-space: nowrap;
+  border: 1px solid var(--hairline); background: var(--surface); border-radius: 999px; padding: 4px 9px;
 }
 .chip-accent { color: var(--accent-ink); border-color: #e8c9ba; background: #f9ece5; }
 
+/* Segmented tracks: 28px buttons + 3px padding = 34px total, single line always */
 .segmented {
-  display: flex; background: var(--surface); border: 1px solid var(--hairline);
+  display: grid; grid-template-columns: 1fr 1fr;
+  background: var(--surface);
   border-radius: 999px; padding: 3px; gap: 2px; margin-bottom: 14px;
 }
 .segmented button {
-  flex: 1; border: 0; background: transparent; border-radius: 999px; cursor: pointer;
-  font-size: 12px; font-weight: 600; padding: 9px 8px; min-height: 44px; color: var(--muted);
+  border: 0; background: transparent; border-radius: 999px; cursor: pointer;
+  height: 28px; padding: 0 8px; min-width: 0;
+  font-size: 11px; font-weight: 500; line-height: 1; color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  display: inline-flex; align-items: center; justify-content: center;
 }
 .segmented button[aria-pressed="true"] { background: var(--ink); color: var(--canvas); }
-.segmented-inline { margin-bottom: 0; }
-.segmented-inline button { padding: 7px 10px; font-size: 11.5px; flex: none; }
+.segmented-inline { margin-bottom: 0; flex: none; }
 
 .btn-primary, .btn-secondary, .btn-ghost, .btn-link {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  border-radius: 999px; cursor: pointer; font-weight: 600; font-size: 13px;
-  min-height: 44px; padding: 10px 18px; text-decoration: none; border: 1px solid transparent;
+  border-radius: 999px; cursor: pointer; font-weight: 600; font-size: 12px; line-height: 1;
+  height: 34px; padding: 0 12px; white-space: nowrap; text-decoration: none; border: 1px solid transparent;
 }
 .btn-primary { background: var(--accent); color: #fff; width: 100%; }
 .btn-primary:hover { background: var(--accent-ink); }
@@ -274,9 +301,9 @@ button { font: inherit; color: inherit; }
 /* Launcher */
 .launcher-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 10px; margin-top: 10px; }
 .launcher-item {
-  background: none; border: 0; cursor: pointer; min-height: 44px;
+  background: none; border: 0; cursor: pointer;
   display: flex; flex-direction: column; align-items: center; gap: 6px;
-  font-size: 11px; font-weight: 500; color: var(--muted); padding: 4px 2px;
+  font-size: 11px; font-weight: 500; line-height: 1.2; color: var(--muted); padding: 4px 2px;
 }
 .launcher-item:hover { color: var(--ink); }
 .app-icon {
@@ -291,22 +318,22 @@ button { font: inherit; color: inherit; }
 
 /* Hyperscal form */
 .switch {
-  background: none; border: 0; cursor: pointer; min-height: 44px; min-width: 44px;
+  background: none; border: 0; cursor: pointer; height: 30px;
   display: inline-flex; align-items: center; gap: 8px; padding: 0 2px;
 }
-.switch-label { font-family: var(--mono); font-size: 11px; font-weight: 500; }
+.switch-label { font-family: var(--mono); font-size: 11px; font-weight: 500; line-height: 1; white-space: nowrap; }
 .switch-track {
-  width: 46px; height: 26px; border-radius: 999px; background: var(--ok);
+  width: 42px; height: 22px; flex: none; border-radius: 999px; background: var(--ok);
   display: inline-flex; align-items: center; padding: 3px; transition: background .25s ease;
 }
-.switch-thumb { width: 20px; height: 20px; border-radius: 50%; background: #fff; transform: translateX(20px); transition: transform .25s ease; }
+.switch-thumb { width: 16px; height: 16px; border-radius: 50%; background: #fff; transform: translateX(20px); transition: transform .25s ease; }
 .switch[aria-checked="false"] .switch-track { background: var(--faint); }
 .switch[aria-checked="false"] .switch-thumb { transform: translateX(0); }
 
 .field { display: grid; gap: 4px; margin-bottom: 12px; font-size: 12px; font-weight: 600; color: var(--muted); }
 .field input, .field select {
-  font: inherit; font-size: 13.5px; color: var(--ink); background: #fff;
-  border: 1px solid var(--hairline); border-radius: 12px; padding: 10px 12px; min-height: 44px; width: 100%;
+  font: inherit; font-size: 13px; line-height: 1; color: var(--ink); background: #fff;
+  border: 1px solid var(--hairline); border-radius: 10px; padding: 0 12px; height: 36px; width: 100%;
 }
 .field input[readonly] { background: var(--surface); color: var(--muted); }
 .field-error { color: var(--accent-ink); font-size: 12px; margin: -4px 0 10px; font-weight: 600; }
@@ -385,7 +412,7 @@ button { font: inherit; color: inherit; }
 
 /* X-Ray overlay notes */
 .xray-notes {
-  display: none; position: absolute; left: 14px; right: 14px; bottom: 26px; z-index: 35;
+  display: none; position: absolute; left: 14px; right: 14px; bottom: 24px; z-index: 35;
   background: var(--ink); color: var(--canvas); border-radius: 18px; padding: 13px 15px;
   box-shadow: 0 14px 30px -14px rgba(24, 23, 21, .5);
 }
@@ -393,11 +420,11 @@ button { font: inherit; color: inherit; }
 .xray-notes ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
 .xray-notes li { font-size: 12.5px; font-weight: 500; padding-left: 16px; position: relative; }
 .xray-notes li::before { content: ""; position: absolute; left: 2px; top: 8px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
-body[data-mode="xray"] .app-screen.is-active .xray-notes { display: block; }
+body[data-mode="xray"] .xray-notes.is-on { display: block; }
 
 /* Auto-Test overlay */
 .autotest {
-  position: absolute; left: 14px; right: 14px; bottom: 26px; z-index: 36;
+  position: absolute; left: 14px; right: 14px; bottom: 24px; z-index: 36;
   background: #fff; border: 1px solid var(--hairline); border-radius: 18px; padding: 13px 15px;
   box-shadow: 0 14px 30px -14px rgba(24, 23, 21, .45);
 }
@@ -432,18 +459,36 @@ body[data-mode="xray"] .app-screen.is-active .xray-notes { display: block; }
 .lock-hint { font-size: 12px; color: #a39b8e; margin-top: 22px; }
 
 /* Dock */
+/* Dock capsule: 30px buttons + 3px padding = 36px total */
 .dock {
-  margin-top: 22px; display: inline-flex; gap: 3px; padding: 5px;
+  margin-top: 22px; display: inline-flex; align-items: center; gap: 2px; padding: 3px;
   background: var(--surface); border: 1px solid var(--hairline); border-radius: 999px;
 }
 .dock button {
   border: 0; background: transparent; cursor: pointer; border-radius: 999px;
-  font-size: 13px; font-weight: 600; color: var(--muted); padding: 10px 18px; min-height: 44px;
+  height: 30px; padding: 0 13px; font-size: 12.5px; font-weight: 600; line-height: 1;
+  color: var(--muted); white-space: nowrap;
+  display: inline-flex; align-items: center; justify-content: center;
 }
 .dock button:hover { color: var(--ink); }
 .dock button[aria-pressed="true"] { background: var(--ink); color: var(--canvas); }
 .phone-caption { font-family: var(--mono); font-size: 10.5px; color: var(--faint); text-align: center; max-width: 300px; margin: 12px auto 0; line-height: 1.6; }
 .back-reading { display: none; }
+
+/* Touch comfort (coarse pointers only): expand hit areas with transparent
+   pseudo-elements — visible button boxes never grow. */
+@media (pointer: coarse) {
+  .dock button, .btn-primary, .btn-secondary, .btn-ghost, .btn-link,
+  .trigger, .switch, .launcher-item, .ledger-link {
+    position: relative;
+  }
+  .dock button::after, .trigger::after, .switch::after,
+  .btn-primary::after, .btn-secondary::after, .btn-ghost::after,
+  .btn-link::after, .ledger-link::after {
+    content: ""; position: absolute; inset: -7px -4px;
+  }
+  .launcher-item::after { content: ""; position: absolute; inset: -4px; }
+}
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1023px) {
@@ -463,7 +508,7 @@ body[data-mode="xray"] .app-screen.is-active .xray-notes { display: block; }
 @media (max-width: 640px) {
   .proof { grid-template-columns: repeat(2, 1fr); }
   .phone { width: min(322px, 92vw); height: auto; aspect-ratio: 322 / 652; }
-  .dock button { padding: 10px 13px; font-size: 12.5px; }
+  .dock button { padding: 0 10px; }
   .hero h1 { font-size: 34px; }
   .lock-time { font-size: 44px; }
 }
